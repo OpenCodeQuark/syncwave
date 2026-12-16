@@ -1,47 +1,64 @@
-# GitHub Actions workflows
+# SyncWave Android release operations
 
-| Workflow | Trigger | Purpose |
-|----------|---------|---------|
-| `ci.yml` | push / PR | Flutter + Python CI |
-| `flutter-release.yml` | tag `v*` / manual | GitHub Release APK |
-| `fdroid-release.yml` | tag `v*` / manual | Unsigned APK artifact + Fastlane metadata |
+## Signing secrets
 
-## Android signing (`flutter-release.yml`)
+Set these as organization-level GitHub Actions secrets accessible to the
+`OpenCodeQuark/syncwave` repository (or add repository-level secrets with
+identical names if required):
 
-Secrets must be **GitHub Actions repository secrets**:
+- `ANDROID_KEYSTORE_BASE64`: the same Base64-encoded release JKS used locally.
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
 
-**Settings → Secrets and variables → Actions → Repository secrets**
+The JKS and credentials must never be committed. Base64 is encoding,
+**not encryption**. Organization settings → Secrets and variables → Actions.
+Use the same JKS for local and CI builds, and verify the upload certificate
+against the Google Play Console upload certificate before the first upload.
 
-Do **not** use **Agents secrets** (`/settings/secrets/agents`) — workflows cannot read those.
-
-| Secret | Description |
-|--------|-------------|
-| `ANDROID_KEYSTORE_BASE64` | Base64 of `.jks` file (no line breaks) |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-| `ANDROID_KEY_ALIAS` | Key alias |
-| `ANDROID_KEY_PASSWORD` | Key password |
-
-Generate base64 locally:
+To generate and check the encoding on Linux (without printing it):
 
 ```sh
-base64 -i your-release.keystore | tr -d '\n' | pbcopy   # macOS
+base64 -w0 /secure/path/release-key.jks > /secure/path/release-key.jks.base64
+base64 --decode /secure/path/release-key.jks.base64 | cmp - /secure/path/release-key.jks
 ```
 
-**Behavior:**
+## Branch policy
 
-- All four Actions secrets set → signed APK (`app-release-signed.apk` + `app-release.apk`)
-- None set → unsigned APK with workflow warning
-- Partial set → fail with explicit missing names
+- Work and test on `dev`; CI runs Flutter and Python checks.
+- Signed Android verification on `dev` generates an APK and an AAB as Actions artifacts.
+- Merge `dev` to `main` after checks and device smoke testing; only a main push
+  publishes a new release under `android-v1.1.0-b10`.
+- The original GitHub `v1.1.0` release exists, so the build-specific tag avoids
+  overwriting it. Reusing the same tag is blocked; bump build/version next time.
+- Each Android Play update requires a strictly higher versionCode and the same
+  registered application ID/upload certificate. Renaming the package to
+  `org.opencodequark.syncwave` creates a **new Android app identity**.
 
-Local signing: `apps/android/key.properties.example` → `key.properties` + keystore (gitignored).
+## Local signing
 
-## F-Droid (`fdroid-release.yml`)
+Keep your JKS outside this repository. Copy `apps/android/key.properties.example`
+to `apps/android/key.properties` and provide the absolute JKS location and
+passwords. This file is ignored by Git. Then:
 
-No secrets. Builds with `-Psyncwave.fdroid=true` (no release signing). Uploads APK + `fastlane/metadata/android/en-US/`.
+```sh
+cd apps
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
+flutter test
+flutter build apk --release --build-name=1.1.0 --build-number=10
+flutter build appbundle --release --build-name=1.1.0 --build-number=10
+```
 
-## Artifacts
+Output APK: `apps/build/app/outputs/flutter-apk/app-release.apk`.
+Output AAB: `apps/build/app/outputs/bundle/release/app-release.aab`.
 
-| Workflow | Output |
-|----------|--------|
-| GitHub Release | `release-artifacts/app-release.apk` |
-| F-Droid CI | `syncwave-fdroid-<tag>` artifact |
+Android's built-in capture restrictions mean that protected audio from other
+apps may not be broadcast. A microphone room and a system-audio room are
+independent choices; combined mic+system mixing is not enabled.
+
+This workflow does not automatically upload to Google Play. For production,
+test on real Android 10+ hardware, Wi-Fi/hotspot, WAN, microphone permission,
+screen capture consent, background behavior, listener synchronization and
+signed Play Console acceptance.

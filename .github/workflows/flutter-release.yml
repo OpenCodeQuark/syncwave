@@ -1,27 +1,40 @@
-name: Flutter Release
+name: Android signed build and release
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    branches: [dev, main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  release:
+  android:
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 65
+    permissions:
+      contents: write
+    env:
+      CI: 'true'
+      VERSION_NAME: '1.1.0'
+      VERSION_CODE: '10'
+      ANDROID_APPLICATION_ID: 'org.opencodequark.syncwave'
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -29,38 +42,25 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle*', 'apps/android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
-
       - name: Install dependencies
         working-directory: apps
         run: flutter pub get
 
-      - name: Generate code
+      - name: Generate Dart model code
         working-directory: apps
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Check formatting
+      - name: Validate source and release identity
         working-directory: apps
-        run: dart format --output=none --set-exit-if-changed .
+        run: |
+          set -euo pipefail
+          grep -Fx "version: ${VERSION_NAME}+${VERSION_CODE}" pubspec.yaml
+          grep -F "applicationId = \"org.opencodequark.syncwave\"" android/app/build.gradle.kts
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze
+          flutter test
 
-      - name: Analyze
-        working-directory: apps
-        run: flutter analyze
-
-      - name: Test
-        working-directory: apps
-        run: flutter test
-
-      - name: Detect Android signing secrets
-        id: signing
+      - name: Restore signing secrets
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -68,78 +68,93 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          missing=()
-          [ -z "${ANDROID_KEYSTORE_BASE64:-}" ] && missing+=("ANDROID_KEYSTORE_BASE64")
-          [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] && missing+=("ANDROID_KEYSTORE_PASSWORD")
-          [ -z "${ANDROID_KEY_ALIAS:-}" ] && missing+=("ANDROID_KEY_ALIAS")
-          [ -z "${ANDROID_KEY_PASSWORD:-}" ] && missing+=("ANDROID_KEY_PASSWORD")
-
-          if [ "${#missing[@]}" -eq 0 ]; then
-            echo "mode=signed" >> "$GITHUB_OUTPUT"
-            echo "extra_apk=app-release-signed.apk" >> "$GITHUB_OUTPUT"
-            echo "All four Actions repository secrets are set — building a signed release APK."
-          elif [ "${#missing[@]}" -eq 4 ]; then
-            echo "mode=unsigned" >> "$GITHUB_OUTPUT"
-            echo "extra_apk=app-release-unsigned.apk" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Unsigned release APK::No Android signing secrets visible to GitHub Actions."
-            echo "::warning::Add secrets under Settings → Secrets and variables → Actions → Repository secrets (not Agents secrets)."
-            echo "::warning::Required names: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD"
-          else
-            echo "::error title=Incomplete Android signing secrets::Configure all four Actions repository secrets, or none. Missing: ${missing[*]}"
-            echo "::error::Secrets must live under Settings → Secrets and variables → Actions. Agents secrets are not available to workflows."
-            exit 1
-          fi
-
-      - name: Configure release signing
-        if: steps.signing.outputs.mode == 'signed'
-        working-directory: apps
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/release-keystore.jks
-          test -s android/release-keystore.jks
-          keytool -list \
-            -keystore android/release-keystore.jks \
-            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
-            -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          for secret in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!secret:-}" ]]; then
+              echo "::error::Missing Android signing secret: $secret"
+              exit 1
+            fi
+          done
+          umask 077
+          KEYSTORE="$RUNNER_TEMP/syncwave-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null
           {
-            echo "storeFile=release-keystore.jks"
+            printf 'storeFile=%s\n' "$KEYSTORE"
             printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
             printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
             printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
-          } > android/key.properties
-          echo "Release keystore decoded and verified."
+          } > apps/android/key.properties
+          chmod 600 apps/android/key.properties
+          echo "Signing key restored and alias validated without publishing credentials."
 
-      - name: Build Release APK
+      - name: Build signed APK and AAB
         working-directory: apps
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release --build-name="$VERSION_NAME" --build-number="$VERSION_CODE"
+          flutter build appbundle --release --build-name="$VERSION_NAME" --build-number="$VERSION_CODE"
 
-      - name: Prepare release artifacts
+      - name: Verify signed artifacts, identity, and checksums
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          SRC="apps/build/app/outputs/flutter-apk/app-release.apk"
-          test -f "$SRC"
-          mkdir -p release-artifacts
-          cp "$SRC" release-artifacts/app-release.apk
-          cp "$SRC" "release-artifacts/${{ steps.signing.outputs.extra_apk }}"
+          APK="apps/build/app/outputs/flutter-apk/app-release.apk"
+          AAB="apps/build/app/outputs/bundle/release/app-release.aab"
+          KEYSTORE="$RUNNER_TEMP/syncwave-release.jks"
+          test -s "$APK" && test -s "$AAB"
+          EXPECTED_CERT="$(keytool -exportcert -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" | sha256sum | cut -d' ' -f1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$APKSIGNER" && test -x "$AAPT"
+          APK_CERT="$("$APKSIGNER" verify --print-certs "$APK")"
+          grep -Fi "certificate SHA-256 digest: $EXPECTED_CERT" <<< "$APK_CERT"
+          jarsigner -verify "$AAB"
+          AAB_CERT="$(keytool -printcert -jarfile "$AAB" | awk '/SHA256:/ {gsub(":", "", $2); print tolower($2)}')"
+          grep -Fx "$EXPECTED_CERT" <<< "$AAB_CERT"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          grep -F "name='${ANDROID_APPLICATION_ID}' versionCode='${VERSION_CODE}' versionName='${VERSION_NAME}'" <<< "$BADGING"
+          mkdir -p release-assets
+          cp "$APK" "release-assets/syncwave-${VERSION_NAME}-b${VERSION_CODE}.apk"
+          cp "$AAB" "release-assets/syncwave-${VERSION_NAME}-b${VERSION_CODE}.aab"
+          (cd release-assets && sha256sum *.apk *.aab > SHA256SUMS.txt)
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Upload verified artifacts (dev)
+        if: github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@v4
         with:
-          generate_release_notes: true
-          body: |
-            ## Android APK
+          name: syncwave-dev-signed-${{ github.sha }}
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 7
 
-            - `app-release.apk` — primary download
-            - `${{ steps.signing.outputs.extra_apk }}` — **${{ steps.signing.outputs.mode }}** build
-
-            ${{ steps.signing.outputs.mode == 'signed' && 'Signed with the release keystore from GitHub Actions repository secrets.' || '**Unsigned** (debug signing). Add all four secrets under **Settings → Secrets and variables → Actions** (not Agents secrets) for a signed build.' }}
-          files: |
-            release-artifacts/app-release.apk
-            release-artifacts/${{ steps.signing.outputs.extra_apk }}
+      - name: Publish GitHub Release (main only)
+        if: github.ref == 'refs/heads/main'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="android-v${VERSION_NAME}-b${VERSION_CODE}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release tag $TAG already exists. Increment versionCode and version before the next main push."
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          Android version: ${VERSION_NAME}
+          Android version code (build number): ${VERSION_CODE}
+          Package: ${ANDROID_APPLICATION_ID}
+          Commit: ${GITHUB_SHA}
+
+          Signed APK for direct installation, signed AAB for Google Play and SHA256SUMS.txt.
+          GitHub automatically provides source-code ZIP and TAR archives.
+          EOF
+          gh release create "$TAG" release-assets/* \
+            --target "$GITHUB_SHA" \
+            --title "SyncWave Android v${VERSION_NAME} (Build ${VERSION_CODE})" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --latest
+
+      - name: Remove signing credentials
+        if: always()
+        run: rm -f apps/android/key.properties "$RUNNER_TEMP/syncwave-release.jks"

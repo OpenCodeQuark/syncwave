@@ -4,15 +4,15 @@ SyncWave is a local-first synchronized audio app. A host creates a room over
 LAN, internet, or both; listeners open a browser page; the room keeps a
 continuous 48 kHz PCM timeline so people can join before the source starts.
 
-- **Version**: `1.1.5`
-- **App ID**: `git.opencodequark.syncwave`
+- **Version**: `1.1.0+10`
+- **Android App ID**: `org.opencodequark.syncwave`
 - **Source**: <https://github.com/OpenCodeQuark/syncwave>
 - **Default WAN server**: `wss://syncwave.rajujha.dev`
 
 ## Features
 
 - Android LAN/WAN hosting with system audio capture on Android 10+.
-- Android/iOS microphone hosting and local Music-to-room routing.
+- Android microphone-only broadcasting and Android 10+ system-audio broadcasting. Combined audio mixing is not yet supported.
 - Browser listeners through `/stream/join` with Web Audio synchronization.
 - Optional FastAPI WAN relay with listener-only auth support.
 - Room PINs for listener joins and Server Connection PINs for host/relay actions.
@@ -78,20 +78,29 @@ For production, set a real `PIN_HASH_SECRET`, enable
 for HTTPS/WSS, and use sticky sessions or shared state before scaling beyond
 one process.
 
-## Release Builds
+## Android release builds
 
-GitHub Releases are built by [`.github/workflows/flutter-release.yml`](.github/workflows/flutter-release.yml):
+`.github/workflows/flutter-release.yml` runs on pushes to `dev` and `main`.
+Both branches require the four GitHub Actions secrets: `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`.
+Missing or incorrect secrets fail the build; no debug-signed artifact is published.
+The workflow builds and verifies both the signed APK and Play Store AAB against
+the JKS upload certificate and checks the installed Android package identity.
+`dev` uploads test artifacts only; `main` creates a GitHub Release.
 
-- **Signed APK** when all four Android signing secrets are configured (see [workflow docs](.github/workflows/README.md)).
-- **Unsigned APK** (debug signing) when secrets are missing — the workflow still publishes artifacts with a clear warning.
+Release version: **1.1.0 (versionCode 10)**. The release tag is
+`android-v1.1.0-b10` because the original `v1.1.0` tag already exists.
+Increment the build number (and preferably the version) before the next release.
 
-F-Droid artifacts use [`.github/workflows/fdroid-release.yml`](.github/workflows/fdroid-release.yml) with Gradle `-Psyncwave.fdroid=true` (no app-side release signing). Store metadata: `fastlane/metadata/android/en-US/`.
+The Android application ID changed from `io.github.opencodequark.syncwave`
+to `org.opencodequark.syncwave`; Android treats this as a separate app, not
+an upgrade of the old package. Keep your original JKS safe offline.
 
-Signing secrets must be under **Settings → Secrets and variables → Actions** (repository secrets), not Agents secrets. See [`.github/workflows/README.md`](.github/workflows/README.md).
+Read [the workflows guide](.github/workflows/README.md) for local and CI builds.
 
 ## Platform Notes
 
-- Android is the primary host platform.
+- Android is the primary host platform. Test microphone-only and system audio on a physical device.
 - iOS can host microphone and Music, but not system-wide audio.
 - Browser listeners are the production listener path.
 - Native in-app PCM listener playback is scaffolded but not enabled.
