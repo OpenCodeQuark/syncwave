@@ -61,7 +61,6 @@ final appConfigProvider = Provider<AppConfig>(
   (ref) => AppConfig.fromEnvironment(),
 );
 
-
 /// Read the actual installed Android package version instead of a build-time label.
 /// The environment value remains a fallback on non-Android platforms and tests.
 final installedAppVersionProvider = FutureProvider<String>((ref) async {
@@ -69,10 +68,13 @@ final installedAppVersionProvider = FutureProvider<String>((ref) async {
   if (defaultTargetPlatform != TargetPlatform.android) return fallback;
   try {
     const channel = MethodChannel('org.opencodequark.syncwave/package_info');
-    final info = await channel.invokeMapMethod<String, dynamic>('getInstalledVersion');
+    final info = await channel.invokeMapMethod<String, dynamic>(
+      'getInstalledVersion',
+    );
     final name = info?['versionName']?.toString();
     final code = info?['versionCode']?.toString();
-    if (name == null || name.isEmpty || code == null || code.isEmpty) return fallback;
+    if (name == null || name.isEmpty || code == null || code.isEmpty)
+      return fallback;
     return '$name+$code';
   } catch (_) {
     return fallback;

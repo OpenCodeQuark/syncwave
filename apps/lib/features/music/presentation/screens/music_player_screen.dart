@@ -46,7 +46,9 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
   Future<void> _refresh() async {
     if (_busy) return;
     try {
-      final status = await _channel.invokeMapMethod<String, dynamic>('getStatus');
+      final status = await _channel.invokeMapMethod<String, dynamic>(
+        'getStatus',
+      );
       if (mounted && status != null) setState(() => _status = status);
     } catch (_) {
       // The native player is optional on desktop and in widget tests.
@@ -102,10 +104,14 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
     final supported = defaultTargetPlatform == TargetPlatform.android;
     final hasTrack = _status['hasTrack'] == true;
     final playing = _status['isPlaying'] == true;
-    final position = ((_status['positionMs'] as num?)?.toDouble() ?? 0)
-        .clamp(0.0, double.infinity);
-    final duration = ((_status['durationMs'] as num?)?.toDouble() ?? 0)
-        .clamp(0.0, double.infinity);
+    final position = ((_status['positionMs'] as num?)?.toDouble() ?? 0).clamp(
+      0.0,
+      double.infinity,
+    );
+    final duration = ((_status['durationMs'] as num?)?.toDouble() ?? 0).clamp(
+      0.0,
+      double.infinity,
+    );
     final maxPosition = duration > 0 ? duration : 1.0;
 
     return PrimaryScaffold(
@@ -121,7 +127,9 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               children: [
                 Icon(Icons.album_rounded, size: 64, color: colors.primary),
                 Text(
-                  hasTrack ? (_status['title']?.toString() ?? 'Audio') : 'No track selected',
+                  hasTrack
+                      ? (_status['title']?.toString() ?? 'Audio')
+                      : 'No track selected',
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -161,7 +169,9 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                           ? () => _run('togglePlayback')
                           : null,
                       icon: Icon(
-                        playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
                       ),
                       label: Text(playing ? 'Pause' : 'Play'),
                     ),
@@ -185,7 +195,9 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
               spacing: 12,
               children: [
                 FilledButton.tonalIcon(
-                  onPressed: supported && !_busy ? () => _run('pickAudio') : null,
+                  onPressed: supported && !_busy
+                      ? () => _run('pickAudio')
+                      : null,
                   icon: const Icon(Icons.folder_open_rounded),
                   label: const Text('Choose a music file'),
                 ),
@@ -222,7 +234,9 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
           if (!supported)
             const Padding(
               padding: EdgeInsets.only(top: 12),
-              child: Text('Native music playback is currently available on Android only.'),
+              child: Text(
+                'Native music playback is currently available on Android only.',
+              ),
             ),
         ],
       ),

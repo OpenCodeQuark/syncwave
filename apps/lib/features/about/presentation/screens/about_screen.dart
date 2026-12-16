@@ -20,7 +20,9 @@ class AboutScreen extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final config = ref.watch(appConfigProvider);
-    final installedVersion = ref.watch(installedAppVersionProvider).valueOrNull ?? config.displayVersion;
+    final installedVersion =
+        ref.watch(installedAppVersionProvider).valueOrNull ??
+        config.displayVersion;
 
     return PrimaryScaffold(
       title: 'Info',
