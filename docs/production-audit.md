@@ -11,6 +11,7 @@ Repository tree and representative Flutter/Dart UI, native Kotlin capture, iOS/W
 - No direct music file/HTTPS stream player existed; added an Android player, while retaining the existing browser-based LAN/WAN broadcast.
 - FastAPI accepted default PIN hashing secret in production; production now fails fast without a strong secret, required host PIN and explicit allowed origins.
 - The app had a light-only theme and an ungrounded always-ready LAN label; now follows system light/dark mode and uses neutral wording.
+- Flutter 3.50 deprecated in-framework Material imports. Legacy third-party widgets can break when mixed with material_ui; a narrow analyzer exemption is temporary pending coordinated library migration and real-device testing.
 
 ## Limitations and next release gates
 - The new Android music player is Activity-based, not a full MediaSessionService with lock-screen controls and guaranteed background survival.

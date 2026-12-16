@@ -73,8 +73,9 @@ final installedAppVersionProvider = FutureProvider<String>((ref) async {
     );
     final name = info?['versionName']?.toString();
     final code = info?['versionCode']?.toString();
-    if (name == null || name.isEmpty || code == null || code.isEmpty)
+    if (name == null || name.isEmpty || code == null || code.isEmpty) {
       return fallback;
+    }
     return '$name+$code';
   } catch (_) {
     return fallback;

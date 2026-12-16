@@ -9,6 +9,15 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+# Flutter 3.50 deprecated the framework Material import. Existing UI plugins
+# still expose the legacy Material types, so migrating the app ahead of its
+# dependencies can cause runtime ancestor/type mismatches. Track a coordinated
+# migration to package:material_ui when the plugins support it; keep every
+# other analyzer diagnostic active meanwhile.
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`
