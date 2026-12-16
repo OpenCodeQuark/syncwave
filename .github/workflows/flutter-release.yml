@@ -46,6 +46,10 @@ jobs:
         working-directory: apps
         run: flutter pub get
 
+      - name: Verify committed dependency lockfile
+        working-directory: apps
+        run: git diff --exit-code -- pubspec.lock
+
       - name: Generate Dart model code
         working-directory: apps
         run: dart run build_runner build --delete-conflicting-outputs
