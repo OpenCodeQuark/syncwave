@@ -230,7 +230,7 @@ class _CameraPermissionCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            PhosphorIcon(PhosphorIcons.camera(), size: 48),
+            PhosphorIcon(PhosphorIcons.camera, size: 48),
             const SizedBox(height: 12),
             const Text(
               'Camera permission is required to scan SyncWave QR codes.',

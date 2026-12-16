@@ -47,18 +47,18 @@ class JoinScreen extends ConsumerWidget {
               children: [
                 FilledButton.icon(
                   onPressed: () => context.push(RoutePaths.joinScan),
-                  icon: PhosphorIcon(PhosphorIcons.scan()),
+                  icon: PhosphorIcon(PhosphorIcons.scan),
                   label: const Text('Scan QR'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => context.push(RoutePaths.joinManual),
-                  icon: PhosphorIcon(PhosphorIcons.keyboard()),
+                  icon: PhosphorIcon(PhosphorIcons.keyboard),
                   label: const Text('Manual Join'),
                 ),
                 if (internetEnabled)
                   OutlinedButton.icon(
                     onPressed: () => context.push(RoutePaths.joinManual),
-                    icon: PhosphorIcon(PhosphorIcons.globe()),
+                    icon: PhosphorIcon(PhosphorIcons.globe),
                     label: const Text('Join Internet Session'),
                   ),
               ],

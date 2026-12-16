@@ -42,12 +42,12 @@ class HomeScreen extends ConsumerWidget {
       actions: [
         IconButton(
           onPressed: () => context.push(RoutePaths.about),
-          icon: PhosphorIcon(PhosphorIcons.info()),
+          icon: PhosphorIcon(PhosphorIcons.info),
           tooltip: 'About',
         ),
         IconButton(
           onPressed: () => context.push(RoutePaths.settings),
-          icon: PhosphorIcon(PhosphorIcons.gear()),
+          icon: PhosphorIcon(PhosphorIcons.gear),
           tooltip: 'Settings',
         ),
       ],
@@ -106,7 +106,7 @@ class HomeScreen extends ConsumerWidget {
                                   extra: activeSession,
                                 ),
                                 icon: PhosphorIcon(
-                                  PhosphorIcons.arrowBendUpLeft(),
+                                  PhosphorIcons.arrowBendUpLeft,
                                 ),
                                 label: const Text('Return'),
                               ),
@@ -124,7 +124,7 @@ class HomeScreen extends ConsumerWidget {
                                       .read(streamingCoordinatorProvider)
                                       .stopLocalSession();
                                 },
-                                icon: PhosphorIcon(PhosphorIcons.stopCircle()),
+                                icon: PhosphorIcon(PhosphorIcons.stopCircle),
                                 label: const Text('Stop'),
                               ),
                             ],
@@ -166,12 +166,12 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 FilledButton.icon(
                   onPressed: () => context.push(RoutePaths.hostCreate),
-                  icon: PhosphorIcon(PhosphorIcons.broadcast()),
+                  icon: PhosphorIcon(PhosphorIcons.broadcast),
                   label: const Text('Start Broadcast'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => context.push(RoutePaths.join),
-                  icon: PhosphorIcon(PhosphorIcons.headphones()),
+                  icon: PhosphorIcon(PhosphorIcons.headphones),
                   label: const Text('Join Session'),
                 ),
               ],

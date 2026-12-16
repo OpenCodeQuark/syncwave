@@ -313,8 +313,8 @@ class _HostLiveRoomScreenState extends ConsumerState<HostLiveRoomScreen> {
                       : null,
                   icon: PhosphorIcon(
                     _runtimeStatus.systemAudioMuted
-                        ? PhosphorIcons.speakerSlash()
-                        : PhosphorIcons.speakerHigh(),
+                        ? PhosphorIcons.speakerSlash
+                        : PhosphorIcons.speakerHigh,
                   ),
                   tooltip: _runtimeStatus.systemAudioMuted
                       ? 'Unmute Audio Source'
@@ -329,7 +329,7 @@ class _HostLiveRoomScreenState extends ConsumerState<HostLiveRoomScreen> {
                       ),
                     );
                   },
-                  icon: PhosphorIcon(PhosphorIcons.microphoneSlash()),
+                  icon: PhosphorIcon(PhosphorIcons.microphoneSlash),
                   tooltip: 'Microphone support coming soon',
                 ),
               ],
@@ -383,7 +383,7 @@ class _HostLiveRoomScreenState extends ConsumerState<HostLiveRoomScreen> {
                               preferredJoinLink!,
                               'Join link copied',
                             ),
-                      icon: PhosphorIcon(PhosphorIcons.copy()),
+                      icon: PhosphorIcon(PhosphorIcons.copy),
                       label: const Text('Copy Join Link'),
                     ),
                     if (session.roomPinProtected &&
@@ -401,7 +401,7 @@ class _HostLiveRoomScreenState extends ConsumerState<HostLiveRoomScreen> {
                             'Join link with PIN copied',
                           );
                         },
-                        icon: PhosphorIcon(PhosphorIcons.lockKey()),
+                        icon: PhosphorIcon(PhosphorIcons.lockKey),
                         label: const Text('Copy Link + PIN'),
                       ),
                     OutlinedButton.icon(
@@ -409,7 +409,7 @@ class _HostLiveRoomScreenState extends ConsumerState<HostLiveRoomScreen> {
                         preferredRoomCode,
                         'Room code copied',
                       ),
-                      icon: PhosphorIcon(PhosphorIcons.tag()),
+                      icon: PhosphorIcon(PhosphorIcons.tag),
                       label: const Text('Copy Room Code'),
                     ),
                   ],
@@ -435,7 +435,7 @@ class _HostLiveRoomScreenState extends ConsumerState<HostLiveRoomScreen> {
                     }
                     context.pop();
                   },
-            icon: PhosphorIcon(PhosphorIcons.stopCircle()),
+            icon: PhosphorIcon(PhosphorIcons.stopCircle),
             label: Text(_stopping ? 'Stopping...' : 'Stop Broadcast'),
           ),
         ],

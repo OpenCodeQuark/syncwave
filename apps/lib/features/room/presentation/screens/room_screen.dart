@@ -88,7 +88,7 @@ class RoomScreen extends ConsumerWidget {
                             );
                           }
                         },
-                        icon: PhosphorIcon(PhosphorIcons.browser()),
+                        icon: PhosphorIcon(PhosphorIcons.browser),
                         label: const Text('Open in Browser'),
                       ),
                       OutlinedButton.icon(
@@ -103,7 +103,7 @@ class RoomScreen extends ConsumerWidget {
                             const SnackBar(content: Text('Join link copied')),
                           );
                         },
-                        icon: PhosphorIcon(PhosphorIcons.copy()),
+                        icon: PhosphorIcon(PhosphorIcons.copy),
                         label: const Text('Copy Link'),
                       ),
                     ],
@@ -114,7 +114,7 @@ class RoomScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           FilledButton.tonalIcon(
             onPressed: () => Navigator.of(context).pop(),
-            icon: PhosphorIcon(PhosphorIcons.signOut()),
+            icon: PhosphorIcon(PhosphorIcons.signOut),
             label: const Text('Leave Session'),
           ),
         ],

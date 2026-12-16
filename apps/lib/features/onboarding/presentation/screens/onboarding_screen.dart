@@ -68,7 +68,7 @@ class OnboardingScreen extends StatelessWidget {
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () => context.go(RoutePaths.home),
-            icon: PhosphorIcon(PhosphorIcons.arrowRight()),
+            icon: PhosphorIcon(PhosphorIcons.arrowRight),
             label: const Text('Continue'),
           ),
         ],

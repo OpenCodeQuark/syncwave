@@ -99,19 +99,19 @@ class AboutScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _InfoTile(
-                  icon: PhosphorIcons.wifiHigh(),
+                  icon: PhosphorIcons.wifiHigh,
                   title: 'LAN first',
                   subtitle:
                       'Wi-Fi and hotspot rooms work without a cloud server.',
                 ),
                 _InfoTile(
-                  icon: PhosphorIcons.globeHemisphereWest(),
+                  icon: PhosphorIcons.globeHemisphereWest,
                   title: 'Optional internet mode',
                   subtitle:
                       'Use your own SyncWave signaling server when needed.',
                 ),
                 _InfoTile(
-                  icon: PhosphorIcons.shieldCheck(),
+                  icon: PhosphorIcons.shieldCheck,
                   title: 'Private by design',
                   subtitle:
                       'Room PINs protect rooms; Server PINs protect host actions.',
@@ -128,12 +128,12 @@ class AboutScreen extends ConsumerWidget {
               children: [
                 FilledButton.icon(
                   onPressed: () => _openUrl(_repoUrl),
-                  icon: PhosphorIcon(PhosphorIcons.githubLogo()),
+                  icon: PhosphorIcon(PhosphorIcons.githubLogo),
                   label: const Text('Source'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => _openUrl(_creatorUrl),
-                  icon: PhosphorIcon(PhosphorIcons.userCircle()),
+                  icon: PhosphorIcon(PhosphorIcons.userCircle),
                   label: const Text('Creator'),
                 ),
               ],

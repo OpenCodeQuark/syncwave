@@ -292,7 +292,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         attemptWebSocket: true,
                                       );
                                 },
-                          icon: PhosphorIcon(PhosphorIcons.network()),
+                          icon: PhosphorIcon(PhosphorIcons.network),
                           label: Text(
                             remoteStatusState.isLoading
                                 ? 'Checking...'
@@ -309,7 +309,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   )
                                   .disconnect();
                             },
-                            icon: PhosphorIcon(PhosphorIcons.linkBreak()),
+                            icon: PhosphorIcon(PhosphorIcons.linkBreak),
                             label: const Text('Disconnect'),
                           )
                         else
@@ -347,7 +347,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           serverConnectionPin: effectivePin,
                                         );
                                   },
-                            icon: PhosphorIcon(PhosphorIcons.link()),
+                            icon: PhosphorIcon(PhosphorIcons.link),
                             label: const Text('Connect'),
                           ),
                         OutlinedButton.icon(
@@ -370,7 +370,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     ),
                                   );
                                 },
-                          icon: PhosphorIcon(PhosphorIcons.copy()),
+                          icon: PhosphorIcon(PhosphorIcons.copy),
                           label: const Text('Copy WebSocket URL'),
                         ),
                         OutlinedButton.icon(
@@ -393,7 +393,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     ),
                                   );
                                 },
-                          icon: PhosphorIcon(PhosphorIcons.copySimple()),
+                          icon: PhosphorIcon(PhosphorIcons.copySimple),
                           label: const Text('Copy Status URL'),
                         ),
                         OutlinedButton.icon(
@@ -419,7 +419,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             );
                           },
-                          icon: PhosphorIcon(PhosphorIcons.clipboardText()),
+                          icon: PhosphorIcon(PhosphorIcons.clipboardText),
                           label: const Text('Copy Status Details'),
                         ),
                       ],
