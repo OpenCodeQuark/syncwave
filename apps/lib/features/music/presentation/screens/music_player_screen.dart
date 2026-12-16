@@ -104,14 +104,12 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
     final supported = defaultTargetPlatform == TargetPlatform.android;
     final hasTrack = _status['hasTrack'] == true;
     final playing = _status['isPlaying'] == true;
-    final position = ((_status['positionMs'] as num?)?.toDouble() ?? 0).clamp(
-      0.0,
-      double.infinity,
-    ).toDouble();
-    final duration = ((_status['durationMs'] as num?)?.toDouble() ?? 0).clamp(
-      0.0,
-      double.infinity,
-    ).toDouble();
+    final position = ((_status['positionMs'] as num?)?.toDouble() ?? 0)
+        .clamp(0.0, double.infinity)
+        .toDouble();
+    final duration = ((_status['durationMs'] as num?)?.toDouble() ?? 0)
+        .clamp(0.0, double.infinity)
+        .toDouble();
     final maxPosition = duration > 0 ? duration : 1.0;
 
     return PrimaryScaffold(
