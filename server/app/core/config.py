@@ -36,7 +36,7 @@ class Settings(BaseSettings):
                 self.pin_hash_secret == 'change-this-in-production'
                 or len(self.pin_hash_secret) < 32
             ):
-                raise ValueError('Production PIN_HASH_SECRET must be a strong 32+ character secret.')
+                raise ValueError('PIN_HASH_SECRET must be a strong 32+ character secret.')
             if not self.require_server_connection_pin:
                 raise ValueError('REQUIRE_SERVER_CONNECTION_PIN must be enabled in production.')
             if len(self.server_connection_pin) != 8 or not self.server_connection_pin.isdigit():

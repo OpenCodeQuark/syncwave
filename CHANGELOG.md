@@ -1,5 +1,16 @@
 # Changelog
 
+## Android 1.1.0+10 - Music, microphone and production CI
+
+- Android package renamed to org.opencodequark.syncwave (new app identity).
+- Direct microphone-only broadcast; system capture still available on Android 10+.
+- Local file and HTTPS audio streaming music player on Android.
+- System light/dark mode and real installed version shown in About.
+- Fail-closed signed APK and AAB GitHub CI, both signatures verified.
+- Production FastAPI rejects insecure default PIN configuration.
+- Unique release tag android-v1.1.0-b10 preserves historical v1.1.0.
+
+
 ## 1.1.5 - Production Readiness
 
 - Refined the room lifecycle around Home, Cast, Music, and Settings with browser-first listener links.

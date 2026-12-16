@@ -107,11 +107,11 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
     final position = ((_status['positionMs'] as num?)?.toDouble() ?? 0).clamp(
       0.0,
       double.infinity,
-    );
+    ).toDouble();
     final duration = ((_status['durationMs'] as num?)?.toDouble() ?? 0).clamp(
       0.0,
       double.infinity,
-    );
+    ).toDouble();
     final maxPosition = duration > 0 ? duration : 1.0;
 
     return PrimaryScaffold(
@@ -136,7 +136,9 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 Slider(
-                  value: (_seekPreview ?? position).clamp(0.0, maxPosition),
+                  value: (_seekPreview ?? position)
+                      .clamp(0.0, maxPosition)
+                      .toDouble(),
                   max: maxPosition,
                   onChanged: hasTrack && duration > 0 && !_busy
                       ? (value) => setState(() => _seekPreview = value)
