@@ -10,6 +10,7 @@ import '../features/host/presentation/screens/host_live_room_screen.dart';
 import '../features/join/presentation/screens/join_manual_screen.dart';
 import '../features/join/presentation/screens/join_scan_screen.dart';
 import '../features/join/presentation/screens/join_screen.dart';
+import '../features/music/presentation/screens/music_player_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/room/presentation/screens/room_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
@@ -79,6 +80,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               : null;
           return RoomScreen(roomId: roomId, joinTarget: joinTarget);
         },
+      ),
+      GoRoute(
+        path: RoutePaths.music,
+        name: 'music',
+        builder: (context, state) => const MusicPlayerScreen(),
       ),
       GoRoute(
         path: RoutePaths.settings,

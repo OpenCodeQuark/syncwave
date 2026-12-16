@@ -11,6 +11,7 @@ class RoutePaths {
   static const joinManual = '/join/manual';
   static const room = '/room/:roomId';
   static const settings = '/settings';
+  static const music = '/music';
   static const about = '/about';
   static const debugNetwork = '/debug/network';
 

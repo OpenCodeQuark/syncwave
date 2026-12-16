@@ -178,11 +178,13 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const SectionCard(
-            title: 'Recent',
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text('No recent rooms')),
+          SectionCard(
+            title: 'Your Music',
+            subtitle: 'Play an audio file or HTTPS stream while hosting.',
+            child: FilledButton.tonalIcon(
+              onPressed: () => context.push(RoutePaths.music),
+              icon: const Icon(Icons.library_music_rounded),
+              label: const Text('Open Music Player'),
             ),
           ),
         ],

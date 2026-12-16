@@ -12,6 +12,7 @@ continuous 48 kHz PCM timeline so people can join before the source starts.
 ## Features
 
 - Android LAN/WAN hosting with system audio capture on Android 10+.
+- Android music player: choose local audio files or play a direct HTTPS audio URL, with play/pause/seek controls.
 - Android microphone-only broadcasting and Android 10+ system-audio broadcasting. Combined audio mixing is not yet supported.
 - Browser listeners through `/stream/join` with Web Audio synchronization.
 - Optional FastAPI WAN relay with listener-only auth support.
@@ -100,7 +101,8 @@ Read [the workflows guide](.github/workflows/README.md) for local and CI builds.
 
 ## Platform Notes
 
-- Android is the primary host platform. Test microphone-only and system audio on a physical device.
+- Android is the primary host platform. Test microphone-only, local music and system audio on a physical device.
+- Native Android music playback works while the Activity is alive; it is not yet an Android MediaSession foreground playback service. System-audio rebroadcast is subject to Android capture restrictions.
 - iOS can host microphone and Music, but not system-wide audio.
 - Browser listeners are the production listener path.
 - Native in-app PCM listener playback is scaffolded but not enabled.

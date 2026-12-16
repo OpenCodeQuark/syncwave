@@ -2,6 +2,7 @@ package org.opencodequark.syncwave
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.util.Log
@@ -13,6 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     companion object {
         private const val REQUEST_MEDIA_PROJECTION = 41002
+        private const val REQUEST_MUSIC_PICKER = 41003
         private const val TAG = "SyncWave.MainActivity"
 
         var mediaProjectionResultCode: Int = Activity.RESULT_CANCELED
@@ -27,6 +29,9 @@ class MainActivity : FlutterActivity() {
     private val methodChannelName = "org.opencodequark.syncwave/audio_capture"
     private val packageInfoChannelName = "org.opencodequark.syncwave/package_info"
     private val eventChannelName = "org.opencodequark.syncwave/audio_capture_events"
+    private val musicChannelName = "org.opencodequark.syncwave/music_player"
+    private val musicPlayer by lazy { LocalMusicPlayer(this) }
+    private var pendingMusicPickerResult: MethodChannel.Result? = null
 
     private var pendingPermissionResult: MethodChannel.Result? = null
 
@@ -107,6 +112,37 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, musicChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "pickAudio" -> {
+                        if (pendingMusicPickerResult != null) {
+                            result.error("picker_busy", "Music picker is already open.", null)
+                        } else {
+                            pendingMusicPickerResult = result
+                            try {
+                                val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                    addCategory(Intent.CATEGORY_OPENABLE)
+                                    type = "audio/*"
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                                }
+                                @Suppress("DEPRECATION")
+                                startActivityForResult(picker, REQUEST_MUSIC_PICKER)
+                            } catch (error: Exception) {
+                                pendingMusicPickerResult = null
+                                result.error("picker_failed", error.message, null)
+                            }
+                        }
+                    }
+                    "playUrl" -> musicPlayer.loadUrl(call.argument<String>("url").orEmpty(), result)
+                    "togglePlayback" -> musicPlayer.togglePlayback(result)
+                    "seekTo" -> musicPlayer.seekTo(call.argument<Int>("positionMs") ?: 0, result)
+                    "stop" -> musicPlayer.stop(result)
+                    "getStatus" -> result.success(musicPlayer.status())
+                    else -> result.notImplemented()
+                }
+            }
+
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, eventChannelName)
             .setStreamHandler(
                 object : EventChannel.StreamHandler {
@@ -166,6 +202,25 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
+        if (requestCode == REQUEST_MUSIC_PICKER) {
+            val callback = pendingMusicPickerResult
+            pendingMusicPickerResult = null
+            if (callback != null) {
+                val uri: Uri? = if (resultCode == Activity.RESULT_OK) data?.data else null
+                if (uri == null) {
+                    callback.success(null)
+                } else {
+                    try {
+                        contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    } catch (_: SecurityException) {
+                        // Document access remains valid for the current session.
+                    }
+                    musicPlayer.loadFile(uri, callback)
+                }
+            }
+            return
+        }
+
         if (requestCode != REQUEST_MEDIA_PROJECTION) {
             return
         }
@@ -187,6 +242,9 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         pendingPermissionResult?.success(false)
         pendingPermissionResult = null
+        pendingMusicPickerResult?.success(null)
+        pendingMusicPickerResult = null
+        musicPlayer.release()
         super.onDestroy()
     }
 }
