@@ -16,6 +16,8 @@ class _FakeAudioCaptureBridge extends AndroidAudioCaptureBridge {
   bool supported = true;
   bool permissionGranted = true;
   bool startCalled = false;
+  bool? lastSystemAudio;
+  bool? lastMicrophone;
   final _chunkController = StreamController<AudioCaptureChunk>.broadcast();
 
   @override
@@ -30,6 +32,8 @@ class _FakeAudioCaptureBridge extends AndroidAudioCaptureBridge {
     required bool useMicrophone,
   }) async {
     startCalled = true;
+    lastSystemAudio = useSystemAudio;
+    lastMicrophone = useMicrophone;
   }
 
   @override
@@ -144,6 +148,28 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('microphone-only host starts without screen capture permission', () async {
+    final bridge = _FakeAudioCaptureBridge()..permissionGranted = false;
+    final service = LiveAudioBroadcastService(
+      audioCaptureBridge: bridge,
+      localAudioBroadcastServer: _FakeLocalAudioBroadcastServer(),
+      internetAudioRelayService: _FakeInternetAudioRelayService(),
+      isAndroidPlatform: () => true,
+    );
+
+    await service.start(
+      session: testSession(),
+      useSystemAudio: false,
+      useMicrophone: true,
+    );
+    expect(service.status.phase, LiveBroadcastPhase.running);
+    expect(service.status.useMicrophone, isTrue);
+    expect(service.status.microphoneMuted, isFalse);
+    expect(bridge.lastSystemAudio, isFalse);
+    expect(bridge.lastMicrophone, isTrue);
+    await service.stop();
   });
 
   test('fails when MediaProjection permission is denied', () async {

@@ -32,8 +32,11 @@ class Settings(BaseSettings):
     @model_validator(mode='after')
     def validate_production_secrets(self) -> 'Settings':
         if self.app_env.lower() == 'production':
-            if self.pin_hash_secret == 'change-this-in-production' or len(self.pin_hash_secret) < 32:
-                raise ValueError('Production PIN_HASH_SECRET must be at least 32 characters and must not use the sample value.')
+            if (
+                self.pin_hash_secret == 'change-this-in-production'
+                or len(self.pin_hash_secret) < 32
+            ):
+                raise ValueError('Production PIN_HASH_SECRET must be a strong 32+ character secret.')
             if not self.require_server_connection_pin:
                 raise ValueError('REQUIRE_SERVER_CONNECTION_PIN must be enabled in production.')
             if len(self.server_connection_pin) != 8 or not self.server_connection_pin.isdigit():
