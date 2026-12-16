@@ -5,7 +5,7 @@ LAN, internet, or both; listeners open a browser page; the room keeps a
 continuous 48 kHz PCM timeline so people can join before the source starts.
 
 - **Version**: `1.1.0+10`
-- **Android App ID**: `org.opencodequark.syncwave`
+- **Android App ID / Apple bundle ID**: `org.opencodequark.syncwave`
 - **Source**: <https://github.com/OpenCodeQuark/syncwave>
 - **Default WAN server**: `wss://syncwave.rajujha.dev`
 
@@ -94,7 +94,7 @@ Release version: **1.1.0 (versionCode 10)**. The release tag is
 `android-v1.1.0-b10` because the original `v1.1.0` tag already exists.
 Increment the build number (and preferably the version) before the next release.
 
-The Android application ID changed from `io.github.opencodequark.syncwave`
+The Android/Apple application identifiers changed from `io.github.opencodequark.syncwave`
 to `org.opencodequark.syncwave`; Android treats this as a separate app, not
 an upgrade of the old package. Keep your original JKS safe offline.
 

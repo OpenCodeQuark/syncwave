@@ -6,7 +6,7 @@ Repository tree and representative Flutter/Dart UI, native Kotlin capture, iOS/W
 ## Critical and high-priority findings
 - Release workflow previously allowed debug-signed APK publication when signing secrets were absent. Updated GitHub Actions now requires all four JKS secrets, and verifies APK/AAB certificates.
 - Version mismatch: pubspec 1.1.5+5 and displayed fallback 1.1.4+4. Target is Android version 1.1.0+10; display the installed version dynamically.
-- Renaming Android app ID from io.github.opencodequark.syncwave to org.opencodequark.syncwave makes it a new Android application, not an update of the old installed package or existing Play listing.
+- Renaming Android and Apple bundle IDs from io.github.opencodequark.syncwave to org.opencodequark.syncwave makes new application identities; these do not update the old installed app or existing store listing.
 - The native microphone-only capture path existed but the Flutter host screen disabled it; enabled a separate microphone source and added a regression test.
 - No direct music file/HTTPS stream player existed; added an Android player, while retaining the existing browser-based LAN/WAN broadcast.
 - FastAPI accepted default PIN hashing secret in production; production now fails fast without a strong secret, required host PIN and explicit allowed origins.
