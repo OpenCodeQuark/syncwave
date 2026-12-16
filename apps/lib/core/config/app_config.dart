@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 class AppConfig {
   const AppConfig({
@@ -11,8 +13,8 @@ class AppConfig {
     required this.signalingServerUrl,
   });
 
-  static const defaultAppVersion = '1.1.4';
-  static const defaultBuildNumber = '4';
+  static const defaultAppVersion = '1.1.0';
+  static const defaultBuildNumber = '10';
 
   factory AppConfig.fromEnvironment() {
     return const AppConfig(
@@ -58,3 +60,21 @@ class AppConfig {
 final appConfigProvider = Provider<AppConfig>(
   (ref) => AppConfig.fromEnvironment(),
 );
+
+
+/// Read the actual installed Android package version instead of a build-time label.
+/// The environment value remains a fallback on non-Android platforms and tests.
+final installedAppVersionProvider = FutureProvider<String>((ref) async {
+  final fallback = ref.read(appConfigProvider).displayVersion;
+  if (defaultTargetPlatform != TargetPlatform.android) return fallback;
+  try {
+    const channel = MethodChannel('org.opencodequark.syncwave/package_info');
+    final info = await channel.invokeMapMethod<String, dynamic>('getInstalledVersion');
+    final name = info?['versionName']?.toString();
+    final code = info?['versionCode']?.toString();
+    if (name == null || name.isEmpty || code == null || code.isEmpty) return fallback;
+    return '$name+$code';
+  } catch (_) {
+    return fallback;
+  }
+});

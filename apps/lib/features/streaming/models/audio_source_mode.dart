@@ -1,10 +1,10 @@
 enum AudioSourceMode {
   systemAudio('Audio Source', 'Capture system/device audio', true),
-  microphone('Microphone', 'Overlay microphone input', true),
+  microphone('Microphone', 'Capture directly from the microphone', true),
   systemAudioWithMic(
     'Audio Source + Mic',
-    'Combine device audio and microphone',
-    true,
+    'Mixing two sources is not available yet',
+    false,
   );
 
   const AudioSourceMode(this.label, this.availabilityNote, this.enabled);

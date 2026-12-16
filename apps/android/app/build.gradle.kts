@@ -33,7 +33,7 @@ val hasReleaseSigningConfig =
         keystoreProperty("keyPassword").isNotEmpty()
 
 android {
-    namespace = "io.github.opencodequark.syncwave"
+    namespace = "org.opencodequark.syncwave"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -47,7 +47,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.opencodequark.syncwave"
+        applicationId = "org.opencodequark.syncwave"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -67,10 +67,10 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (hasReleaseSigningConfig) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            signingConfig = when {
+                isFdroidBuild -> null
+                hasReleaseSigningConfig -> signingConfigs.getByName("release")
+                else -> signingConfigs.getByName("debug") // local development only; CI rejects missing signing secrets
             }
         }
     }

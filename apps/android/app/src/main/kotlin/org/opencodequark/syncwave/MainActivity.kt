@@ -1,4 +1,4 @@
-package io.github.opencodequark.syncwave
+package org.opencodequark.syncwave
 
 import android.app.Activity
 import android.content.Intent
@@ -24,8 +24,9 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private val methodChannelName = "io.github.opencodequark.syncwave/audio_capture"
-    private val eventChannelName = "io.github.opencodequark.syncwave/audio_capture_events"
+    private val methodChannelName = "org.opencodequark.syncwave/audio_capture"
+    private val packageInfoChannelName = "org.opencodequark.syncwave/package_info"
+    private val eventChannelName = "org.opencodequark.syncwave/audio_capture_events"
 
     private var pendingPermissionResult: MethodChannel.Result? = null
 
@@ -82,6 +83,27 @@ class MainActivity : FlutterActivity() {
                     }
 
                     else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, packageInfoChannelName)
+            .setMethodCallHandler { call, result ->
+                if (call.method != "getInstalledVersion") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                try {
+                    @Suppress("DEPRECATION")
+                    val info = packageManager.getPackageInfo(packageName, 0)
+                    val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        info.longVersionCode
+                    } else {
+                        @Suppress("DEPRECATION")
+                        info.versionCode.toLong()
+                    }
+                    result.success(mapOf("versionName" to (info.versionName ?: ""), "versionCode" to versionCode.toString()))
+                } catch (error: Exception) {
+                    result.error("package_version_unavailable", error.message, null)
                 }
             }
 

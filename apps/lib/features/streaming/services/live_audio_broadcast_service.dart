@@ -113,7 +113,7 @@ class LiveAudioBroadcastService {
         useSystemAudio: useSystemAudio,
         useMicrophone: useMicrophone,
         systemAudioMuted: false,
-        microphoneMuted: true,
+        microphoneMuted: !useMicrophone,
         microphoneControlAvailable: false,
         updatedAt: DateTime.now(),
       ),
@@ -125,7 +125,7 @@ class LiveAudioBroadcastService {
       _localTransportActive = false;
       _internetTransportActive = false;
       _systemAudioMuted = false;
-      _microphoneMuted = true;
+      _microphoneMuted = !useMicrophone;
       _silentBase64Cache.clear();
 
       if (useSystemAudio) {

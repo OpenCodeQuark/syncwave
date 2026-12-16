@@ -1,4 +1,4 @@
-package io.github.opencodequark.syncwave
+package org.opencodequark.syncwave
 
 import android.app.Activity
 import android.app.Notification
@@ -31,8 +31,8 @@ class AudioCaptureForegroundService : Service() {
     companion object {
         private const val TAG = "SyncWave.AudioCaptureService"
 
-        const val ACTION_START = "io.github.opencodequark.syncwave.audio.START"
-        const val ACTION_STOP = "io.github.opencodequark.syncwave.audio.STOP"
+        const val ACTION_START = "org.opencodequark.syncwave.audio.START"
+        const val ACTION_STOP = "org.opencodequark.syncwave.audio.STOP"
 
         const val EXTRA_USE_SYSTEM_AUDIO = "extra_use_system_audio"
         const val EXTRA_USE_MICROPHONE = "extra_use_microphone"

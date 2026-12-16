@@ -27,7 +27,7 @@ class _HostCreateScreenState extends ConsumerState<HostCreateScreen> {
   final _pinController = TextEditingController();
   bool _pinEnabled = false;
   bool _audioSourceEnabled = true;
-  final bool _microphoneEnabled = false;
+  bool _microphoneEnabled = false;
   bool _isCreatingRoom = false;
 
   @override
@@ -79,6 +79,7 @@ class _HostCreateScreenState extends ConsumerState<HostCreateScreen> {
                   onChanged: (value) {
                     setState(() {
                       _audioSourceEnabled = value;
+                      if (value) _microphoneEnabled = false;
                     });
                   },
                   title: const Text('Audio Source'),
@@ -89,10 +90,15 @@ class _HostCreateScreenState extends ConsumerState<HostCreateScreen> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _microphoneEnabled,
-                  onChanged: null,
+                  onChanged: (value) {
+                    setState(() {
+                      _microphoneEnabled = value;
+                      if (value) _audioSourceEnabled = false;
+                    });
+                  },
                   title: const Text('Microphone'),
                   subtitle: const Text(
-                    'Microphone overlay support is coming soon.',
+                    'Stream directly from the microphone. Choose one audio source per room.',
                   ),
                 ),
                 if (!_audioSourceEnabled && !_microphoneEnabled)

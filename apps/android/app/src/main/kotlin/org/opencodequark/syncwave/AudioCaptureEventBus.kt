@@ -1,4 +1,4 @@
-package io.github.opencodequark.syncwave
+package org.opencodequark.syncwave
 
 import android.os.Handler
 import android.os.Looper

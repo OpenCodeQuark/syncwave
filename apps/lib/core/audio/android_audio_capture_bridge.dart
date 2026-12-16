@@ -31,7 +31,7 @@ class AudioCaptureChunk {
 
 class AndroidAudioCaptureBridge {
   static const _methodChannel = MethodChannel(
-    'io.github.opencodequark.syncwave/audio_capture',
+    'org.opencodequark.syncwave/audio_capture',
   );
   static const _eventChannel = EventChannel(
     'io.github.opencodequark.syncwave/audio_capture_events',
