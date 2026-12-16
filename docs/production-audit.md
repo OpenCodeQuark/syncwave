@@ -26,3 +26,5 @@ Repository tree and representative Flutter/Dart UI, native Kotlin capture, iOS/W
 All code changes go to dev; main stays untouched until the owner reviews and merges.
 
 - Updated obsolete phosphor_flutter 2.x to Dart 3-compatible phosphoricons_flutter; newer Flutter marks IconData final and the legacy package fails at runtime compilation.
+
+- Flutter 3.50 requires AGP 9.1.1+, Gradle 9.3.1+, and KGP 2.4.10+ when applied. Upgraded to AGP 9.3.1, Gradle 9.5.0 and KGP 2.4.20 using legacy Kotlin/DSL compatibility flags until plugins migrate.
