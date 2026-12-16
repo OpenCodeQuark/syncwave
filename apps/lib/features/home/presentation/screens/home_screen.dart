@@ -143,7 +143,7 @@ class HomeScreen extends ConsumerWidget {
               runSpacing: 8,
               children: [
                 const StatusBadge(
-                  label: 'LAN ready',
+                  label: 'Wi-Fi / Hotspot',
                   tone: StatusBadgeTone.info,
                 ),
                 StatusBadge(

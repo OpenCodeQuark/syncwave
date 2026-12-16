@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,6 +28,19 @@ class Settings(BaseSettings):
     ws_ping_interval: int = 20
     ws_ping_timeout: int = 20
     keep_alive_timeout: int = 10
+
+    @model_validator(mode='after')
+    def validate_production_secrets(self) -> 'Settings':
+        if self.app_env.lower() == 'production':
+            if self.pin_hash_secret == 'change-this-in-production' or len(self.pin_hash_secret) < 32:
+                raise ValueError('Production PIN_HASH_SECRET must be at least 32 characters and must not use the sample value.')
+            if not self.require_server_connection_pin:
+                raise ValueError('REQUIRE_SERVER_CONNECTION_PIN must be enabled in production.')
+            if len(self.server_connection_pin) != 8 or not self.server_connection_pin.isdigit():
+                raise ValueError('Production SERVER_CONNECTION_PIN must contain exactly 8 digits.')
+            if self.allowed_origins.strip() in {'', '*'}:
+                raise ValueError('Set explicit ALLOWED_ORIGINS for production.')
+        return self
 
     model_config = SettingsConfigDict(
         env_file='.env',

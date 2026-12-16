@@ -136,3 +136,21 @@ def test_favicon_route_serves_icon() -> None:
 
     assert response.status_code == 200
     assert response.headers['content-type'].startswith('image/x-icon')
+
+
+def test_production_requires_secure_configuration(monkeypatch) -> None:
+    import pytest
+
+    from app.core.config import Settings
+
+    monkeypatch.setenv('APP_ENV', 'production')
+    monkeypatch.setenv('PIN_HASH_SECRET', 'change-this-in-production')
+    with pytest.raises(ValueError, match='PIN_HASH_SECRET'):
+        Settings()
+
+    monkeypatch.setenv('PIN_HASH_SECRET', 'sufficiently-long-unique-secret-for-tests')
+    monkeypatch.setenv('REQUIRE_SERVER_CONNECTION_PIN', 'true')
+    monkeypatch.setenv('SERVER_CONNECTION_PIN', '12345678')
+    monkeypatch.setenv('ALLOWED_ORIGINS', 'https://syncwave.example.test')
+    settings = Settings()
+    assert settings.app_env == 'production'

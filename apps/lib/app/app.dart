@@ -17,6 +17,8 @@ class SyncWaveApp extends ConsumerWidget {
       title: config.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
       routerConfig: router,
     );
   }

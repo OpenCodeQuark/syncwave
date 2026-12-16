@@ -74,7 +74,7 @@ docker compose up --build signaling-server
 docker compose --profile redis up
 ```
 
-For production, set a real `PIN_HASH_SECRET`, enable
+For production, `APP_ENV=production` refuses to start unless a strong `PIN_HASH_SECRET`, an 8-digit Server Connection PIN, `REQUIRE_SERVER_CONNECTION_PIN=true`, and explicit CORS origins are configured. Set a real `PIN_HASH_SECRET`, enable
 `REQUIRE_SERVER_CONNECTION_PIN` when hosts should be protected, terminate TLS
 for HTTPS/WSS, and use sticky sessions or shared state before scaling beyond
 one process.
