@@ -24,3 +24,5 @@ Repository tree and representative Flutter/Dart UI, native Kotlin capture, iOS/W
 - Required manual QA: icon, microphone and projection prompts, direct music/HTTPS URL, LAN/WAN listener and PIN, audio continuity, background behavior, display themes and Google Play Console acceptance.
 
 All code changes go to dev; main stays untouched until the owner reviews and merges.
+
+- Updated obsolete phosphor_flutter 2.x to Dart 3-compatible phosphoricons_flutter; newer Flutter marks IconData final and the legacy package fails at runtime compilation.
