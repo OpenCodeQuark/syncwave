@@ -31,7 +31,7 @@ flowchart LR
   Lan --> LanListener["LAN browser listener"]
   Wan --> FastAPI["FastAPI server"]
   FastAPI --> WanListener["WAN browser listener"]
-  Cast["Cast / Music / Microphone"] --> Broadcast
+  Cast["Android system audio / microphone"] --> Broadcast
 ```
 
 LAN rooms are served directly from the host device. WAN rooms use the FastAPI
@@ -74,9 +74,10 @@ docker compose up --build signaling-server
 docker compose --profile redis up
 ```
 
-For production, `APP_ENV=production` refuses to start unless a strong `PIN_HASH_SECRET`, an 8-digit Server Connection PIN, `REQUIRE_SERVER_CONNECTION_PIN=true`, and explicit CORS origins are configured. Set a real `PIN_HASH_SECRET`, enable
-`REQUIRE_SERVER_CONNECTION_PIN` when hosts should be protected, terminate TLS
-for HTTPS/WSS, and use sticky sessions or shared state before scaling beyond
+In production, `APP_ENV=production` refuses to start without a strong
+`PIN_HASH_SECRET`, an eight-digit Server Connection PIN,
+`REQUIRE_SERVER_CONNECTION_PIN=true`, and explicit allowed origins. Terminate TLS
+for HTTPS/WSS and use sticky sessions or shared state before scaling beyond
 one process.
 
 ## Android release builds
@@ -116,3 +117,5 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 [MIT](LICENSE)
+
+See [the production audit](docs/production-audit.md) for implementation limits, remaining media-session/Google Cast gaps, security risks, and merge criteria.
